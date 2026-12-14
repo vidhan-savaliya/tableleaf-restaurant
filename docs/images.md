@@ -1,0 +1,21 @@
+# Restaurant photography
+
+Created with the built-in image generation tool. The original PNGs are bundled in the app. The dish grid uses CSS background positions.
+
+## public/dishes.png
+
+Create one photographic contact sheet for an upscale modern Indian restaurant menu. STRICT rectangular GRID exactly 3 columns x 4 rows = 12 equal-sized landscape photographs full bleed without gaps, zero borders, no text, no logos, no labels anywhere. Overall canvas square 2048x2048. Each cell is an independent exceptionally appetizing editorial food photo shot at a gentle high 45 degree angle, close up with soft sun from left and rich shadows. Different rustic ceramics, dark stone or warm natural wooden tabletop, soft linen, subtle props. Hero subject centered in every cell, fill most of each frame with the food. Realistic delicious food textures, glossy, fresh cilantro, wonderful saturated natural color and high contrast. 
+Row 1 left: vibrant orange butter chicken in an elegant hammered copper bowl with a drizzle of cream and cilantro; center: golden charred paneer tikka cubes with grilled red peppers and green mint chutney on dark plate; right: lamb biryani fluffy saffron long grain rice topped with brown fried onions, mint, bone-in lamb in a wide brass handi.
+Row 2 left: crispy golden samosas and mint chutney; center: bright red charred tandoori chicken drumsticks with sliced red onion and lime; right: rich black dal makhani with white cream swirl in a ceramic bowl.
+Row 3 left: garlic naan with cilantro and butter on wooden board; center: a bowl of jeera rice with cumin seeds; right: paneer butter masala curry with cream in a dark bowl.
+Row 4 left: 3 gulab jamuns in syrup with crushed pistachio; center: golden mango lassi drink with pistachio in tumbler; right: refreshing tall lime mint soda on ice. Maintain exact 3x4 grid.
+
+## public/special.png
+
+Photorealistic top-down food photography for a premium modern north Indian restaurant. Very wide cinematic panoramic banner, 3:1 aspect ratio, no text. Extremely appetizing vibrant butter chicken topped with beautiful cream swirls and cilantro in a round handled rustic hammered copper kadai centered at 66% of image width, large enough that bowl just touches upper and lower image edges, with beautiful side lighting. On the far right cropped fresh fluffy garlic butter naan on a brass plate, red onion rings, mint chutney and lemon wedges, scattered coriander and a red chili. Tasteful warm rich lighting and high contrast real textures. Deep dark forest green subtly textured tabletop with a few scattered whole spices. Left 45 percent of panorama is a seamless richly textured empty deep forest green tabletop with gentle moody shadows, intended as space for text to be added later. Very natural and beautiful, editorial, bright orange red curry. Absolutely no text or graphics.
+
+## public/welcome.png
+
+Generated with the built-in image generation tool for the registration and sign-in pages. The app adds text and a gradient with CSS.
+
+Create a vertical 4:5 premium editorial photograph for the registration screen of an Indian restaurant management app. An inviting modern Indian bistro in warm late afternoon light, with terracotta arched windows, matte olive green walls, curved dark cane dining chairs, wooden tables, hanging rattan lamps and a few green plants. The photograph is taken at a seated guest's perspective with a beautifully set wooden restaurant table in the foreground with small copper bowls of Indian curries, a basket of naan, a textured folded linen napkin and water glasses. A warm amber globe pendant visible in the upper left third and a large arched sunlit window to the upper right. The window makes a beautiful warm geometric splash of light. Make this a natural, genuine and very high quality architectural and hospitality lifestyle photograph with soft depth of field, elegance, darker green shadows and a film-like finish. The main visual focus is on the inviting restaurant space and tables at the middle and upper two thirds. Lower quarter of picture has unobtrusive naturally shadowy dark foreground, intended to have white text overlaid later. No lettering. No text, logos, menu cards, people, visible devices or graphics.

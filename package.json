@@ -1,0 +1,51 @@
+{
+  "name": "saffron-restaurant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env apps/api/server.ts --dev",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --env-file-if-exists=.env apps/api/server.ts",
+    "test": "node --test tests/*.test.ts",
+    "test:ui": "node tests/ui.mjs",
+    "platform:setup": "node --env-file-if-exists=.env packages/database/platform.ts",
+    "smtp:verify": "node --env-file-if-exists=.env apps/api/mail.ts",
+    "supabase:seed": "node --env-file=.env packages/database/supabase.ts",
+    "setup": "node --env-file-if-exists=.env packages/database/setup.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.91.0",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

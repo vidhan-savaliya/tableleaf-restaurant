@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tableleaf-restaurant-api
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PUBLIC_URL
+        sync: false
+      - key: SUPABASE_URL_PG
+        sync: false
+      - key: PGPASSWORD
+        sync: false
+      - key: SUPABASE_POOL_MODE
+        value: transaction
+      - key: TRUST_PROXY_HOPS
+        value: "1"

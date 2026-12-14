@@ -1,0 +1,451 @@
+.leafHeader {
+  background: #fffefa;
+  border-bottom: 1px solid var(--line);
+}
+.leafHeader .shell {
+  min-height: 78px;
+  flex-wrap: wrap;
+  padding-block: 14px;
+}
+.leafHeader .brand {
+  font-size: 32px;
+}
+.leafHeader .brand img {
+  width: 39px;
+}
+.leafLinks {
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.leafLinks a,
+.leafLinks span,
+.leafButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.leafButton {
+  border-radius: 11px;
+  padding: 11px 17px;
+  background: #fff;
+  border: 1px solid #d5ddd6;
+  line-height: 1.4;
+}
+.leafButton.primary {
+  background: var(--green);
+  border-color: var(--green);
+}
+.leafButton:hover {
+  background: var(--light);
+}
+.leafButton.primary:hover {
+  background: #206149;
+}
+.leafWelcome {
+  display: grid;
+  grid-template-columns: 1.07fr 1fr;
+  align-items: stretch;
+  gap: clamp(40px, 7vw, 110px);
+  padding: clamp(24px, 5vh, 64px) 0;
+  min-height: min(880px, calc(100svh - 80px));
+}
+.leafPhoto {
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  background:
+    linear-gradient(0deg, #062319ed, #0c271978 30%, #112e1a00 65%),
+    url(/welcome.png) center/cover;
+  min-height: 570px;
+  border-radius: 26px;
+  color: white;
+  padding: clamp(26px, 3.4vw, 52px);
+}
+.leafPhoto h2 {
+  color: inherit;
+  font-size: clamp(32px, 3.5vw, 54px);
+  line-height: 1.05;
+}
+.leafPhoto p {
+  margin: 14px 0 26px;
+  color: #fffaf1;
+  max-width: 400px;
+  font-size: 17px;
+}
+.leafForm {
+  align-self: center;
+  max-width: 474px;
+  padding-block: 12px;
+}
+.leafForm [hidden] {
+  display: none;
+}
+.leafForm .stack {
+  gap: 17px;
+}
+.leafIntro p {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.leafForm h1,
+.platformLogin h1,
+.leafDashboard h1 {
+  font-size: clamp(34px, 3.25vw, 45px);
+  color: #163f30;
+}
+.leafForm input {
+  padding: 12px 14px;
+}
+.leafForm input::placeholder,
+.leafSearch input::placeholder {
+  color: #818b85;
+}
+.leafForm button,
+.leafForm .leafButton,
+.platformLogin button {
+  padding-block: 14px;
+  font-size: 16px;
+}
+.leafActions {
+  margin-top: 7px;
+}
+.leafActions .primary {
+  flex: 1;
+}
+.leafSteps {
+  margin: 8px 0 6px;
+  gap: 14px;
+}
+.leafSteps span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--green);
+}
+.leafSteps i,
+.leafSeal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--green);
+  border-radius: 50%;
+  color: white;
+}
+.leafSteps .later {
+  color: var(--muted);
+  font-weight: 500;
+}
+.leafSteps .later i {
+  color: #606961;
+  background: #eaece7;
+}
+.leafSteps > div {
+  flex: 1;
+  height: 1px;
+  background: #d7ddd5;
+}
+.leafSeal {
+  width: 54px;
+  height: 54px;
+  background: #edf4ea;
+  color: var(--green);
+}
+.leafSeal svg {
+  width: 26px;
+  height: 26px;
+}
+.menuAddress {
+  gap: 0;
+  background: #fff;
+  border: 1px solid #d9ddd5;
+  border-radius: 10px;
+  padding-left: 14px;
+  overflow: hidden;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--muted);
+}
+.menuAddress svg {
+  margin-right: 10px;
+}
+.menuAddress span {
+  flex: none;
+  white-space: nowrap;
+}
+.menuAddress input {
+  border: none;
+  padding-left: 2px;
+  color: #173e31;
+}
+.menuAddress:focus-within,
+.leafSearch > div:focus-within {
+  outline: 3px solid #db8d29;
+  outline-offset: 2px;
+}
+.menuAddress input:focus-visible,
+.leafSearch input:focus-visible {
+  outline: none;
+}
+.reviewHint {
+  align-items: flex-start;
+  max-width: 410px;
+}
+.reviewHint svg {
+  color: var(--green);
+}
+.leafInfo {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--light);
+  color: var(--green);
+}
+.platformLogin {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 90px);
+  padding: 24px 0;
+}
+.platformLogin form {
+  width: min(92%, 440px);
+  padding: clamp(22px, 3vw, 38px);
+  border-radius: 22px;
+}
+.platformLogin a {
+  text-align: center;
+}
+.leafDashboard {
+  padding: 38px 0 90px;
+}
+.leafDashboard h1 {
+  font-size: 46px;
+}
+.leafStats,
+.leafDetails {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.leafStats .panel {
+  padding: 22px;
+  font-weight: 600;
+  color: #42554b;
+}
+.leafStats .panel:nth-child(2) {
+  background: #fff0dc;
+  color: #854221;
+  border-color: #efdec7;
+}
+.leafStats h2 {
+  margin-top: 10px;
+  color: inherit;
+}
+.leafStats .panel:first-child {
+  background: var(--green);
+  color: #fff;
+}
+.leafSearch {
+  margin-top: 14px;
+}
+.leafSearch > div {
+  background: white;
+  border: 1px solid #d9ddd5;
+  border-radius: 10px;
+  padding-left: 16px;
+  flex: 1;
+  min-width: 0;
+  gap: 0;
+}
+.leafSearch input {
+  border: none;
+}
+.leafSearch select {
+  width: auto;
+}
+.leafCard {
+  padding: 25px;
+  gap: 21px;
+}
+.leafCard h2 {
+  font-size: 31px;
+}
+.leafStatus {
+  color: #145539;
+  background: #e5f2e7;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 20px;
+}
+.leafStatus.pending {
+  background: #ffeed7;
+  color: #8c4b12;
+}
+.leafStatus.suspended,
+.leafStatus.rejected {
+  background: #fcebe6;
+  color: #9b3825;
+}
+button.danger {
+  color: #993824;
+}
+.leafDetails {
+  grid-template-columns: 1.2fr 1.2fr 0.8fr;
+}
+.leafDetails small {
+  margin-top: 6px;
+}
+.leafDetails svg {
+  color: #698174;
+  width: 17px;
+}
+.leafControls,
+.recordLine {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.leafControls button,
+.leafControls .leafButton {
+  font-size: 14px;
+  padding: 10px 14px;
+}
+.leafControls > a {
+  text-decoration: none;
+  font-size: 14px;
+}
+.recordLine small {
+  margin: 5px 0;
+}
+@media (max-width: 960px) {
+  .leafWelcome {
+    gap: 5%;
+    grid-template-columns: 42% 53%;
+  }
+  .leafStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .leafDetails {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .leafWelcome {
+    display: flex;
+    gap: 30px;
+    flex-direction: column;
+    padding-block: 22px 35px;
+    max-width: 520px;
+    min-height: auto;
+  }
+  .leafPhoto {
+    order: 2;
+    min-height: 260px;
+    border-radius: 18px;
+  }
+  .leafPhoto p {
+    font-size: 15px;
+    margin: 10px 0 16px;
+  }
+  .leafForm {
+    width: 100%;
+    max-width: none;
+  }
+  .leafForm input {
+    font-size: 16px;
+  }
+  .leafHeader .shell {
+    gap: 12px;
+    min-height: 68px;
+  }
+  .leafHeader .brand {
+    font-size: 27px;
+  }
+  .leafHeader .brand img {
+    width: 33px;
+  }
+  .leafLinks {
+    gap: 12px;
+  }
+  .leafLinks a,
+  .leafLinks span,
+  .leafLinks button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .leafLinks .leafButton,
+  .leafLinks button {
+    padding: 9px;
+  }
+  .leafDashboard h1 {
+    font-size: 34px;
+  }
+  .leafStats {
+    gap: 10px;
+  }
+  .leafStats .panel,
+  .leafCard {
+    padding: 16px;
+  }
+  .leafStats .panel {
+    font-size: 13px;
+  }
+  .leafStats h2 {
+    font-size: 27px;
+  }
+  .leafStats .flex {
+    gap: 6px;
+  }
+  .leafDetails {
+    grid-template-columns: 1fr;
+  }
+  .leafControls .flex.wrap {
+    gap: 6px;
+  }
+  .leafControls button,
+  .leafControls .leafButton {
+    padding: 9px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 550px) {
+  .leafHeader .shell:has(.leafLinks a + a) {
+    justify-content: center;
+  }
+  .leafLinks:has(a + a) {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .leafSteps {
+    gap: 6px;
+  }
+  .leafSteps span {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .leafSteps i {
+    width: 29px;
+    height: 29px;
+  }
+  .leafForm h1 {
+    font-size: clamp(27px, 8.5vw, 36px);
+  }
+  .leafSearch select {
+    max-width: 118px;
+  }
+  .leafSearch svg {
+    display: none;
+  }
+  .leafSearch > div {
+    padding: 0;
+  }
+  .leafForm .stack {
+    gap: 14px;
+  }
+}

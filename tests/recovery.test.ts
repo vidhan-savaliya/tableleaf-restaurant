@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { connect, migrate, hash, digest } from "../packages/database/db.ts";
+import { provision } from "../packages/database/setup.ts";
+import { api } from "../apps/api/app.ts";
+import { inbox } from "../apps/api/recovery.ts";
+import { setupMail, type Mail } from "../apps/api/mail.ts";
+
+test("Only the seeded usernames can use the configured recovery mailboxes", () => {
+  const env = {
+    PLATFORM_RECOVERY_EMAIL: "platform@example.com",
+    SAFFRON_OWNER_RECOVERY_EMAIL: "owner@example.com",
+    SAFFRON_CHEF_RECOVERY_EMAIL: "chef@example.com",
+  };
+  assert.equal(
+    inbox("owner@saffron.test", "saffron", env),
+    env.SAFFRON_OWNER_RECOVERY_EMAIL,
+  );
+  assert.equal(
+    inbox("chef@saffron.test", "saffron", env),
+    env.SAFFRON_CHEF_RECOVERY_EMAIL,
+  );
+  assert.equal(
+    inbox("owner@tableleaf.test", undefined, env),
+    env.PLATFORM_RECOVERY_EMAIL,
+  );
+  assert.equal(inbox("owner@saffron.test", "other", env), undefined);
+  assert.equal(
+    inbox("actual@example.com", "saffron", env),
+    "actual@example.com",
+  );
+  assert.equal(setupMail({}), undefined);
+});
+test("Email reset links are single use, time limited and isolated by restaurant and platform", async (t) => {
+  const db = await connect(undefined, true);
+  t.after(() => db.close());
+  await migrate(db);
+  const email = "staff@example.com",
+    password = "test-only-secret",
+    next = "new-test-password";
+  const r = await provision(db, "olive", "Olive", email, password);
+  await provision(db, "basil", "Basil", email, password);
+  await db.query(
+    "insert into platform_owner(email,password_hash) values($1,$2)",
+    [email, await hash(password)],
+  );
+  const messages: Mail[] = [];
+  const app = api(db, false, undefined, async (mail) => {
+    messages.push(mail);
+  });
+  const owner = request.agent(app),
+    platform = request.agent(app);
+  const post = (path: string, data: object, client = owner) =>
+    client
+      .post("/api/" + path)
+      .set("X-Restaurant", "1")
+      .set("Host", "untrusted.example")
+      .send(data);
+  const forgot = (name: string, addr = email) =>
+    post(name + "/forgot-password", { email: addr }).expect(202);
+  const reset = (name: string, token: string) =>
+    post(name + "/reset-password", { token, password: next });
+  const token = () => messages.at(-1)!.text.match(/#reset=([0-9a-f]{64})/)![1];
+  await post("olive/login", { email, password }).expect(200);
+  await post("_platform/login", { email, password }, platform).expect(200);
+  await forgot("olive", "unknown@example.com");
+  assert.equal(messages.length, 0);
+  const response = await forgot("olive");
+  assert.deepEqual(response.body, { ok: true });
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].to, email);
+  assert.ok(messages[0].text.includes("/r/olive/staff#reset="));
+  assert.ok(!messages[0].text.includes("untrusted"));
+  const key = token();
+  assert.equal(
+    (
+      await db.query(
+        "select reset_digest from members where restaurant_id=$1",
+        [r],
+      )
+    )[0].reset_digest,
+    digest(key),
+  );
+  await forgot("olive");
+  assert.equal(messages.length, 1);
+  await reset("basil", key).expect(400);
+  await reset("_platform", key).expect(400);
+  await reset("olive", key).expect(200);
+  await reset("olive", key).expect(400);
+  await owner.get("/api/olive/manage").expect(401);
+  await post("olive/login", { email, password }).expect(401);
+  await post("olive/login", { email, password: next }).expect(200);
+  await platform.get("/api/_platform/restaurants").expect(200);
+  await forgot("_platform");
+  const p = token();
+  assert.ok(messages.at(-1)!.text.includes("/owner#reset="));
+  await reset("olive", p).expect(400);
+  await reset("_platform", p).expect(200);
+  await reset("_platform", p).expect(400);
+  await platform.get("/api/_platform/restaurants").expect(401);
+  await post("_platform/login", { email, password: next }, platform).expect(
+    200,
+  );
+  await forgot("olive");
+  await db.query(
+    "update members set reset_expires=now()-interval '1 minute' where restaurant_id=$1",
+    [r],
+  );
+  await reset("olive", token()).expect(400);
+  await forgot("olive");
+  const newToken = token();
+  await db.query("update members set active=false where restaurant_id=$1", [r]);
+  await reset("olive", newToken).expect(400);
+  const count = messages.length;
+  await forgot("olive");
+  assert.equal(messages.length, count);
+});

@@ -1,0 +1,571 @@
+.landing {
+  --ink: #103d2e;
+  --spice: #b54d20;
+  color: var(--ink);
+  background: #fcfaf4;
+}
+.landing a {
+  text-decoration: none;
+}
+.landing header {
+  border-bottom: 1px solid #163d291a;
+}
+.landing header > .shell {
+  min-height: 84px;
+  gap: 16px;
+}
+.landingLinks,
+.introActions,
+.teamLogin,
+.joinTableleaf,
+.overviewLink,
+.introLabel,
+.ticketStage,
+.ticketProgress {
+  display: flex;
+  align-items: center;
+}
+.landingLinks {
+  gap: clamp(22px, 3vw, 48px);
+}
+.landingLinks a,
+.landing footer > a.flex,
+.overviewLink,
+.teamLogin {
+  font-size: 15px;
+  font-weight: 650;
+}
+.landingLinks a:hover,
+.landing footer > a.flex:hover,
+.overviewLink:hover {
+  color: var(--spice);
+}
+.teamLogin {
+  gap: 10px;
+  border: 1px solid #174b3980;
+  border-radius: 12px;
+  padding: 12px 18px;
+}
+.teamLogin:hover {
+  background: #e8efe7;
+}
+.introBlock {
+  display: grid;
+  grid-template-columns: 1fr 0.99fr;
+  gap: 6.5%;
+  align-items: center;
+  padding-block: clamp(40px, 5vw, 78px);
+}
+.introCopy {
+  min-width: 0;
+}
+.introLabel {
+  font-weight: 750;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  gap: 13px;
+  color: var(--spice);
+}
+.introLabel:before {
+  content: "";
+  width: 32px;
+  height: 2px;
+  background: #ca632e;
+}
+.introCopy h1 {
+  font-size: clamp(65px, 7vw, 100px);
+  line-height: 0.99;
+  letter-spacing: -0.043em;
+  margin: 24px 0;
+}
+.introCopy em {
+  color: var(--spice);
+  font-weight: 400;
+}
+.introCopy p {
+  font-size: clamp(17px, 1.35vw, 19px);
+  max-width: 475px;
+  line-height: 1.62;
+  color: #4d5e55;
+}
+.introActions {
+  gap: clamp(18px, 2.1vw, 36px);
+  margin-top: 34px;
+  flex-wrap: wrap;
+}
+.joinTableleaf {
+  justify-content: center;
+  gap: 18px;
+  min-height: 54px;
+  font-size: 16px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--green);
+  font-weight: 650;
+}
+.joinTableleaf:hover {
+  background: #21624b;
+}
+.joinTableleaf svg {
+  transition: transform 0.2s;
+}
+.joinTableleaf:hover svg {
+  transform: translateX(3px);
+}
+.overviewLink {
+  gap: 8px;
+  padding: 10px 0;
+}
+.overviewLink svg {
+  width: 17px;
+}
+.servicePhoto {
+  position: relative;
+  min-width: 0;
+  align-self: stretch;
+  min-height: clamp(470px, 39vw, 550px);
+}
+.servicePhoto > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  object-position: center 56%;
+  border-radius: clamp(80px, 11vw, 168px) 25px 25px 25px;
+}
+.ticketPreview {
+  position: absolute;
+  left: -9%;
+  bottom: 7.5%;
+  margin: 0;
+  width: min(282px, 94%);
+  background: #fffef9;
+  color: #20392e;
+  border: 1px solid #efe9df;
+  padding: 19px 21px 16px;
+  border-radius: 19px;
+  box-shadow: 0 12px 38px #211d0e24;
+}
+.ticketPreview .row {
+  gap: 8px;
+}
+.ticketPreview strong {
+  font-size: 17px;
+}
+.ticketPreview small {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 1px;
+}
+.ticketIcon,
+.ticketProgress span {
+  display: grid;
+  place-items: center;
+}
+.ticketIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e8f1e8;
+  color: var(--green);
+}
+.ticketStage {
+  gap: 6px;
+  border-radius: 25px;
+  padding: 6px 10px;
+  color: #924014;
+  background: #ffedda;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ticketStage i {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: #c35720;
+}
+.ticketProgress {
+  margin: 18px 12px 5px 15px;
+}
+.ticketProgress span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: white;
+  background: #1a5b44;
+}
+.ticketProgress span:nth-child(3) {
+  background: #cf6029;
+}
+.ticketProgress span:last-child {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #d5dad4;
+  background: #fff;
+}
+.ticketProgress svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+.ticketProgress i {
+  height: 2px;
+  background: #1a5b44;
+  flex: 1;
+}
+.ticketProgress i:nth-child(4) {
+  background: #dce1db;
+}
+.ticketPreview figcaption {
+  font-size: 12px;
+  font-weight: 550;
+  color: #5a675e;
+}
+.ticketPreview figcaption strong {
+  font-size: 12px;
+  color: var(--spice);
+  margin-right: 12px;
+}
+.featureBand {
+  background: #edf1e8;
+  border-block: 1px solid #dde4d9;
+}
+.featureBand .shell {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-block: 46px;
+}
+.featureBand article {
+  padding-inline: clamp(20px, 2.5vw, 40px);
+  border-left: 1px solid #cfd9cb;
+}
+.featureBand article:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+.featureBand article:last-child {
+  padding-right: 0;
+}
+.featureBand svg {
+  color: #246049;
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.65;
+}
+.landing h3 {
+  font-weight: 700;
+  font-size: 21px;
+  margin: 12px 0 8px;
+  line-height: 1.25;
+}
+.landing article p,
+.introSetup p,
+.introQuestions p {
+  line-height: 1.65;
+  color: #526357;
+}
+.introSetup,
+.introQuestions {
+  padding-block: clamp(62px, 7vw, 102px);
+}
+.landing h2 {
+  font-size: clamp(36px, 3.8vw, 52px);
+  margin-top: 14px;
+  color: inherit;
+}
+.introSetup ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  padding: 0;
+  gap: 5%;
+  margin: 38px 0 0;
+}
+.introSetup li span {
+  font-family: "DM Serif Display", Georgia, serif;
+  color: var(--spice);
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.introSetup li span:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #e3daca;
+}
+.introQuestions {
+  border-top: 1px solid #e3daca;
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 5%;
+}
+.introQuestions details {
+  border-bottom: 1px solid #deded1;
+}
+.introQuestions summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 650;
+  padding: 20px 0;
+}
+.introQuestions summary::-webkit-details-marker {
+  display: none;
+}
+.introQuestions details[open] svg {
+  transform: rotate(180deg);
+}
+.introQuestions p {
+  padding: 0 36px 22px 0;
+  font-size: 16px;
+}
+.joinBand {
+  background: var(--green);
+  color: #fffefa;
+  padding-block: 58px;
+}
+.joinBand h2 {
+  margin: 0;
+  font-size: clamp(34px, 3.5vw, 47px);
+}
+.joinBand .joinTableleaf {
+  background: #ffd293;
+  color: #163d30;
+}
+.joinBand .joinTableleaf:hover {
+  background: #ffdeaf;
+}
+.landing footer {
+  padding: 32px 0;
+  gap: 20px;
+}
+.landing footer .brand {
+  font-size: 27px;
+}
+.landing footer img {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 1020px) {
+  .introActions {
+    gap: 16px;
+  }
+  .joinTableleaf {
+    gap: 10px;
+    font-size: 15px;
+    min-height: 50px;
+    padding: 12px 16px;
+  }
+  .overviewLink {
+    font-size: 14px;
+  }
+  .featureBand .shell {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px 0;
+  }
+  .featureBand article:nth-child(odd) {
+    border: none;
+    padding-left: 0;
+  }
+  .featureBand article:nth-child(even) {
+    padding-right: 0;
+  }
+}
+@media (max-width: 880px) {
+  .landingLinks {
+    display: none;
+  }
+  .introBlock {
+    grid-template-columns: 1fr 1fr;
+    gap: 4%;
+  }
+  .introCopy h1 {
+    font-size: 7vw;
+  }
+  .servicePhoto {
+    min-height: 400px;
+  }
+  .ticketPreview {
+    left: 5%;
+    width: 90%;
+    max-width: 270px;
+    bottom: 5%;
+    padding: 14px;
+  }
+  .introActions {
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .introQuestions {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .landing .shell {
+    width: min(90%, 560px);
+  }
+  .landing header > .shell {
+    min-height: 70px;
+    gap: 8px;
+  }
+  .landing header .brand {
+    font-size: 26px;
+    gap: 5px;
+  }
+  .landing header img {
+    width: 32px;
+    height: 32px;
+  }
+  .teamLogin {
+    font-size: 13px;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .introBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+    padding: 42px 0;
+  }
+  .introLabel {
+    font-size: 11px;
+  }
+  .introCopy h1 {
+    font-size: clamp(54px, 15.2vw, 80px);
+    margin: 18px 0;
+  }
+  .introCopy p {
+    font-size: 16px;
+  }
+  .introActions {
+    gap: 12px 18px;
+  }
+  .servicePhoto {
+    min-height: 0;
+    aspect-ratio: 1.13;
+  }
+  .servicePhoto > img {
+    border-radius: 80px 18px 18px 18px;
+  }
+  .ticketPreview {
+    max-width: 238px;
+    left: 4%;
+    bottom: 5%;
+    padding: 12px 14px;
+    border-radius: 15px;
+  }
+  .ticketPreview strong {
+    font-size: 15px;
+  }
+  .ticketIcon {
+    height: 34px;
+    width: 34px;
+  }
+  .ticketProgress {
+    margin-top: 12px;
+  }
+  .ticketPreview figcaption,
+  .ticketPreview figcaption strong {
+    font-size: 11px;
+  }
+  .ticketProgress span {
+    width: 21px;
+    height: 21px;
+  }
+  .introSetup ol {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    margin-top: 24px;
+  }
+  .introSetup,
+  .introQuestions {
+    padding-block: 48px;
+  }
+  .landing h3 {
+    font-size: 19px;
+  }
+  .introQuestions summary {
+    font-size: 16px;
+  }
+  .joinBand {
+    padding-block: 42px;
+  }
+  .joinBand .row {
+    gap: 24px;
+  }
+}
+@media (max-width: 550px) {
+  .landing .shell {
+    width: 90%;
+  }
+  .featureBand .shell {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 14px 0;
+  }
+  .featureBand article:nth-child(n) {
+    border: 0;
+    border-bottom: 1px solid #d4dfd1;
+    padding: 20px 0 20px 44px;
+    position: relative;
+  }
+  .featureBand article:last-child {
+    border-bottom: none;
+  }
+  .featureBand article svg {
+    position: absolute;
+    left: 0;
+    top: 21px;
+    width: 26px;
+    height: 26px;
+  }
+  .featureBand h3 {
+    margin-top: 0;
+  }
+  .landing footer .brand {
+    font-size: 23px;
+  }
+  .landing footer > a.flex {
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 410px) {
+  .introActions .joinTableleaf {
+    padding: 12px 13px;
+    font-size: 14px;
+  }
+  .introActions {
+    gap: 12px;
+  }
+  .overviewLink {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .teamLogin {
+    font-size: 12px;
+    padding: 9px;
+  }
+}
+@media (max-width: 365px) {
+  .teamLogin svg {
+    display: none;
+  }
+  .introActions .joinTableleaf {
+    width: 100%;
+  }
+  .overviewLink {
+    margin: auto;
+  }
+}
