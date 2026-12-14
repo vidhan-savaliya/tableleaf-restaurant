@@ -26,8 +26,11 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
         },
   );
   const result = await response.json().catch(() => {
-    throw new Error(
-      "The restaurant server is starting or unavailable. Please try again in a minute.",
+    throw Object.assign(
+      new Error(
+        "The restaurant server is starting or unavailable. Please try again in a minute.",
+      ),
+      { status: response.ok ? 503 : response.status },
     );
   });
   if (!response.ok)

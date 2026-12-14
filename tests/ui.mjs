@@ -358,7 +358,18 @@ try {
   // A fresh listener loses all in-memory state. The original card still works.
   await app.locals.sharing.stop();
   await app.locals.sharing.start("127.0.0.1", Number(new URL(share).port));
+  await phone.route(
+    "**/api/saffron/menu?table=*",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "Starting service",
+      }),
+    { times: 1 },
+  );
   await phone.goto(alias);
+  await phone.getByText(/Your menu will open automatically/).waitFor();
   await phone.getByText("Our menu").waitFor();
   await phone.locator(".top .table").getByText("Table 1").waitFor();
   await phone.screenshot({ path: ".local/qr-table-menu.png" });

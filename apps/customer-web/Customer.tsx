@@ -77,6 +77,7 @@ function Diet({ veg }: { veg: boolean }) {
 }
 export default function Customer() {
   const [menu, setMenu] = useState<Menu>(),
+    [slowStart, setSlowStart] = useState(false),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
   const [category, select] = useState(""),
@@ -110,40 +111,58 @@ export default function Customer() {
     else sessionStorage.removeItem(basketKey);
   }, [cart]);
   useEffect(() => {
-    api<Menu>(
-      "/menu" +
-        (table !== null
-          ? "?table=" + encodeURIComponent(table)
-          : location.pathname === "/"
-            ? "?demo=1"
-            : ""),
-    )
-      .then((m) => {
-        setMenu(m);
-        chooseTable(
-          m.table?.id ?? (m.tables.length || m.guestOnly ? "" : "pickup"),
-        );
-        const valid = initial.items.flatMap((l) => {
-          const dish = m.items.find((i) => i.id === l.id);
-          if (
-            !dish?.available ||
-            (dish.options.length
-              ? !dish.options.includes(l.choice)
-              : !!l.choice)
-          )
-            return [];
-          return [{ ...l, price: dish.price }];
-        });
-        if (JSON.stringify(valid) !== JSON.stringify(initial.items)) {
-          change(valid);
-          notice(
-            "The menu changed. We updated prices and removed unavailable choices. Please review the cart.",
+    const path =
+      "/menu" + (table !== null ? "?table=" + encodeURIComponent(table) : "");
+    let active = true;
+    let retry: number | undefined;
+    const slow = window.setTimeout(() => setSlowStart(true), 4000);
+    const deadline = Date.now() + 75000;
+    // Retry only the initial menu read when the free host is waking up.
+    const load = () =>
+      api<Menu>(path)
+        .then((m) => {
+          if (!active) return;
+          window.clearTimeout(slow);
+          setMenu(m);
+          chooseTable(
+            m.table?.id ?? (m.tables.length || m.guestOnly ? "" : "pickup"),
           );
-          go("cart");
-        }
-        document.title = m.restaurant.name + " · Menu";
-      })
-      .catch((e) => fail(errorText(e)));
+          const valid = initial.items.flatMap((l) => {
+            const dish = m.items.find((i) => i.id === l.id);
+            if (
+              !dish?.available ||
+              (dish.options.length
+                ? !dish.options.includes(l.choice)
+                : !!l.choice)
+            )
+              return [];
+            return [{ ...l, price: dish.price }];
+          });
+          if (JSON.stringify(valid) !== JSON.stringify(initial.items)) {
+            change(valid);
+            notice(
+              "The menu changed. We updated prices and removed unavailable choices. Please review the cart.",
+            );
+            go("cart");
+          }
+          document.title = m.restaurant.name + " · Menu";
+        })
+        .catch((e) => {
+          if (!active) return;
+          if ([502, 503, 504].includes(e.status) && Date.now() < deadline) {
+            setSlowStart(true);
+            retry = window.setTimeout(load, 4000);
+          } else {
+            window.clearTimeout(slow);
+            fail(errorText(e));
+          }
+        });
+    void load();
+    return () => {
+      active = false;
+      window.clearTimeout(retry);
+      window.clearTimeout(slow);
+    };
   }, []);
   useEffect(() => {
     if (!menu) return;
@@ -264,7 +283,12 @@ export default function Customer() {
   if (!menu)
     return (
       <main className="center">
-        {error || "Loading the menu…"}
+        <span role="status">
+          {error ||
+            (slowStart
+              ? "Connecting to the restaurant. This can take a minute. Your menu will open automatically."
+              : "Loading the menu…")}
+        </span>
         {error && <button onClick={() => location.reload()}>Try again</button>}
       </main>
     );
