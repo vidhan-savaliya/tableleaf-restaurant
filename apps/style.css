@@ -525,6 +525,13 @@ footer {
     padding-right: 30px;
   }
 }
+.previewBanner {
+  color: white;
+  background: var(--green);
+  padding: 10px 20px;
+  text-align: center;
+  font-size: 14px;
+}
 .center {
   display: grid;
   place-content: center;

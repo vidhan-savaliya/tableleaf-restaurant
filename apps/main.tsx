@@ -30,9 +30,26 @@ document.title = path.startsWith("/owner")
     : "Register your restaurant · Tableleaf";
 if (recovering) document.title = "Password recovery · Tableleaf";
 if (!path) document.title = "Tableleaf · Restaurant ordering and reservations";
+const preview = import.meta.env.VITE_PREVIEW_ONLY === "1";
+if (path && preview) document.title = "Preview · Tableleaf";
 createRoot(document.getElementById("root")!).render(
   !path ? (
-    <Landing />
+    <>
+      {preview && (
+        <div role="status" className="previewBanner">
+          Preview · Ordering, registration and sign-in are temporarily
+          unavailable.
+        </div>
+      )}
+      <Landing />
+    </>
+  ) : preview ? (
+    <main className="center">
+      <img src="/flower.svg" width="56" alt="" />
+      <h1>Tableleaf preview</h1>
+      <p>Online ordering and account access are still being set up.</p>
+      <a href="/">Explore Tableleaf</a>
+    </main>
   ) : recovering ? (
     <Recovery platform={path === "/owner"} token={token} />
   ) : path === "/owner" ? (
