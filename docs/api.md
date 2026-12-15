@@ -11,7 +11,7 @@ Use the prefix `/api/:slug` for all routes in the table. JSON writes require `Co
 | POST /reservations | Public. Supply request_id, guest, phone, party and slot in YYYY-MM-DDTHH:mm local time. |
 | POST /chat | Public. Send message, current cart, optional conversation UUID, language (en-IN or hi-IN) and voice boolean. Returns text, suggestions and optional updated cart or review flag. Only POST /orders creates a kitchen ticket. Reservations require a confirmation turn. |
 | POST /login | Staff email and password for the selected restaurant. |
-| POST /forgot-password | Send the sign-in email. Returns 202 for both matching and unknown accounts, or 503 if SMTP is missing. |
+| POST /forgot-password | Send the sign-in email. Returns 202 for both matching and unknown accounts, or 503 when email delivery or a required demo inbox is unconfigured. A 202 response does not confirm delivery. |
 | POST /reset-password | Send the one-time token and a new 12–128 character password. Ends this account’s sessions. |
 | GET /availability | IDs of currently available dishes for the customer menu. |
 | GET /manage | Signed-in staff. The server returns only the sections granted to their role. Optional `section` from 0 to 6 requests an update for the visible dashboard tab and the order queue. Omitted fields are unchanged. |

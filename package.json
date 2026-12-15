@@ -13,6 +13,7 @@
     "test": "node --test tests/*.test.ts",
     "test:ui": "node tests/ui.mjs",
     "platform:setup": "node --env-file-if-exists=.env packages/database/platform.ts",
+    "mail:verify": "node --env-file-if-exists=.env --env-file-if-exists=.env.mail apps/api/mail.ts",
     "smtp:verify": "node --env-file-if-exists=.env apps/api/mail.ts",
     "supabase:seed": "node --env-file=.env packages/database/supabase.ts",
     "setup": "node --env-file-if-exists=.env packages/database/setup.ts"

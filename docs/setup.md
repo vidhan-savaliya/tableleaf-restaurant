@@ -16,10 +16,20 @@ Open [the Tableleaf homepage](http://127.0.0.1:3000/), [restaurant registration]
 
 ## Email password recovery
 
-1. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` in the private `.env` file. Use a provider-issued SMTP password and a verified sender address. Port 465 uses TLS from the start. Port 587 uses STARTTLS.
-2. Set `PLATFORM_RECOVERY_EMAIL`, `SAFFRON_OWNER_RECOVERY_EMAIL` and `SAFFRON_CHEF_RECOVERY_EMAIL` to private inboxes controlled by the respective account holders. The original login names end in `.test`, so they need these delivery addresses. Other accounts use their own sign-in email.
-3. Use `npm run smtp:verify` to test SMTP authentication without sending a message. Restart the server after changing the file. Set `PUBLIC_URL` to the app’s trusted HTTPS origin for remote access. The default reset link opens only on the server computer.
-4. Choose **Forgot password?** on the appropriate sign-in page and enter the sign-in email. The link can be used once within 30 minutes. A new request after one minute replaces the previous link. Changing a password ends active sessions for that account. The password reset page never signs a user in automatically. Restaurant approval and account access rules still apply.
+Configure delivery in the API server's private environment. Use `.env` for local development and the service's **Environment** settings on Render. Keep secrets out of the frontend and Git.
+
+1. On [Render Free](https://render.com/docs/free#other-limitations), standard SMTP ports are blocked. For [Brevo over HTTPS](https://developers.brevo.com/docs/send-a-transactional-email), set `BREVO_API_KEY` to a Brevo API key and `BREVO_FROM` to the verified sender email. Enable transactional sending. On hosts that support SMTP you can leave both Brevo fields blank and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` instead.
+2. Set the private recovery inboxes below for the built-in accounts. Keep the sign-in names unchanged. Each inbox must be controlled by its account holder. Accounts registered with real email addresses receive resets at their sign-in address.
+3. Use `npm run mail:verify` to check the local credentials without sending email. For Brevo this checks access to the sender list and the sender's active status. The command also reads an optional ignored `.env.mail` file for checking deployment values. These files are never uploaded automatically.
+4. On the hosted API, set `PUBLIC_URL` to the frontend HTTPS origin and restart or redeploy after changing settings. Choose **Forgot password?** on the appropriate sign-in page and enter the sign-in email. Confirm delivery in the recipient inbox or Brevo transactional logs.
+
+| Sign-in email | Recovery inbox setting |
+| --- | --- |
+| `owner@tableleaf.test` | `PLATFORM_RECOVERY_EMAIL` |
+| `owner@saffron.test` | `SAFFRON_OWNER_RECOVERY_EMAIL` |
+| `chef@saffron.test` | `SAFFRON_CHEF_RECOVERY_EMAIL` |
+
+Each link works once within 30 minutes. A new request after one minute replaces the previous link. Changing a password ends active sessions for that account. Sign in again with the new password. Restaurant approval and account access rules still apply.
 
 ## Run locally
 

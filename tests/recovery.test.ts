@@ -4,7 +4,7 @@ import request from "supertest";
 import { connect, migrate, hash, digest } from "../packages/database/db.ts";
 import { provision } from "../packages/database/setup.ts";
 import { api } from "../apps/api/app.ts";
-import { inbox } from "../apps/api/recovery.ts";
+import { inbox, requestReset } from "../apps/api/recovery.ts";
 import { setupMail, type Mail } from "../apps/api/mail.ts";
 
 test("Only the seeded usernames can use the configured recovery mailboxes", () => {
@@ -26,11 +26,110 @@ test("Only the seeded usernames can use the configured recovery mailboxes", () =
     env.PLATFORM_RECOVERY_EMAIL,
   );
   assert.equal(inbox("owner@saffron.test", "other", env), undefined);
+  assert.equal(inbox("other@tableleaf.test", undefined, env), undefined);
+  assert.equal(
+    inbox("owner@tableleaf.test", undefined, {
+      PLATFORM_RECOVERY_EMAIL: "owner@demo.test",
+    }),
+    undefined,
+  );
   assert.equal(
     inbox("actual@example.com", "saffron", env),
     "actual@example.com",
   );
   assert.equal(setupMail({}), undefined);
+});
+test("Brevo verifies an active sender and sends a plain-text reset over HTTPS", async () => {
+  const env = { BREVO_FROM: "sender@example.com", BREVO_API_KEY: "test-key" };
+  assert.equal(setupMail({ BREVO_FROM: env.BREVO_FROM }), undefined);
+  assert.equal(setupMail({ ...env, BREVO_FROM: "bad" }), undefined);
+  const message = {
+    to: "team@example.com",
+    subject: "Reset password",
+    text: "One-time link",
+  };
+  const calls: string[] = [];
+  const mail = setupMail(env, async (url, options) => {
+    calls.push(String(url));
+    assert.equal(
+      new Headers(options?.headers).get("api-key"),
+      env.BREVO_API_KEY,
+    );
+    assert.equal(options?.redirect, "error");
+    assert.ok(options?.signal);
+    if (options?.method === "GET")
+      return Response.json({
+        senders: [{ active: true, email: env.BREVO_FROM }],
+      });
+    assert.equal(options?.method, "POST");
+    assert.deepEqual(JSON.parse(String(options.body)), {
+      sender: { name: "Tableleaf", email: env.BREVO_FROM },
+      to: [{ email: message.to }],
+      subject: message.subject,
+      textContent: message.text,
+    });
+    return Response.json({ messageId: "test" }, { status: 201 });
+  })!;
+  await mail.verify();
+  await mail.send(message);
+  assert.deepEqual(calls, [
+    "https://api.brevo.com/v3/senders",
+    "https://api.brevo.com/v3/smtp/email",
+  ]);
+  const inactive = setupMail(env, async () =>
+    Response.json({
+      senders: [{ active: false, email: env.BREVO_FROM }],
+    }),
+  )!;
+  await assert.rejects(inactive.verify(), /inactive/);
+  const rejected = setupMail(
+    env,
+    async () => new Response(message.to, { status: 401 }),
+  )!;
+  await assert.rejects(rejected.send(message), {
+    message: "Brevo request failed (HTTP 401).",
+  });
+});
+
+test("Recovery explains missing delivery settings and invalidates undelivered links", async (t) => {
+  const db = await connect(undefined, true);
+  t.after(() => db.close());
+  await migrate(db);
+  const email = "staff@example.com";
+  const id = await provision(db, "olive", "Olive", email, "temporary-password");
+  const r = { id, slug: "olive" };
+  await assert.rejects(requestReset(db, { email }, undefined, r), {
+    status: 503,
+  });
+  await assert.rejects(
+    requestReset(db, { email: "other@example.test" }, async () => {}, r),
+    /recovery inbox/,
+  );
+  let attempts = 0;
+  const send = async () => {
+    attempts++;
+    throw Error("Rejected");
+  };
+  const logged = t.mock.method(console, "error", () => {});
+  await requestReset(db, { email: " STAFF@EXAMPLE.COM " }, send, r);
+  assert.equal(attempts, 1);
+  const [account] = await db.query(
+    "select reset_digest,reset_expires from members where email=$1",
+    [email],
+  );
+  assert.equal(account.reset_digest, null);
+  assert.equal(account.reset_expires, null);
+  assert.equal(logged.mock.callCount(), 1);
+  const sent: Mail[] = [];
+  await requestReset(
+    db,
+    { email },
+    async (mail) => {
+      sent.push(mail);
+    },
+    r,
+  );
+  assert.equal(sent.length, 1);
 });
 test("Email reset links are single use, time limited and isolated by restaurant and platform", async (t) => {
   const db = await connect(undefined, true);

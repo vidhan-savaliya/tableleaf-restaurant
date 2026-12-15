@@ -53,7 +53,7 @@ Open [the local menu](http://127.0.0.1:3000/r/saffron). A fresh checkout uses em
 | [Restaurant owner and chef](http://127.0.0.1:3000/r/saffron/staff) | `.local/access.txt` |
 | [Platform owner](http://127.0.0.1:3000/owner) | `.local/demo-platform-access.txt` |
 
-Keep `.local/` and private environment files out of Git. Use separate browser profiles to try the chef and owner dashboards at the same time. Password reset emails require SMTP configuration.
+Keep `.local/` and private environment files out of Git. Use separate browser profiles to try the chef and owner dashboards at the same time. [Configure password reset email](docs/setup.md#email-password-recovery) with the Brevo HTTPS API or SMTP.
 
 ## Development
 

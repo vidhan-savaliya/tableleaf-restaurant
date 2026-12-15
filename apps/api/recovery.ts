@@ -6,11 +6,11 @@ import {
   type Database,
   type Row,
 } from "../../packages/database/db.ts";
-import type { SendMail } from "./mail.ts";
+import { BrevoError, type SendMail } from "./mail.ts";
 import { check } from "./service.ts";
 
 const recoveryEmail = z
-  .object({ email: z.email().max(200).toLowerCase() })
+  .object({ email: z.string().trim().toLowerCase().pipe(z.email().max(200)) })
   .strict();
 const reset = z
   .object({
@@ -20,14 +20,18 @@ const reset = z
   .strict();
 export function inbox(email: string, slug?: string, env = process.env) {
   if (!email.endsWith(".test")) return email;
-  const configured = !slug
-    ? env.PLATFORM_RECOVERY_EMAIL
-    : slug === "saffron" && email === "owner@saffron.test"
-      ? env.SAFFRON_OWNER_RECOVERY_EMAIL
-      : slug === "saffron" && email === "chef@saffron.test"
-        ? env.SAFFRON_CHEF_RECOVERY_EMAIL
-        : undefined;
-  return z.email().safeParse(configured).data;
+  const configured =
+    !slug && email === "owner@tableleaf.test"
+      ? env.PLATFORM_RECOVERY_EMAIL
+      : slug === "saffron" && email === "owner@saffron.test"
+        ? env.SAFFRON_OWNER_RECOVERY_EMAIL
+        : slug === "saffron" && email === "chef@saffron.test"
+          ? env.SAFFRON_CHEF_RECOVERY_EMAIL
+          : undefined;
+  const address = z.email().safeParse(configured?.trim()).data;
+  return address && !address.toLowerCase().endsWith(".test")
+    ? address
+    : undefined;
 }
 
 export async function requestReset(
@@ -39,11 +43,17 @@ export async function requestReset(
   const { email } = recoveryEmail.parse(body);
   check(
     send,
-    "Email recovery isn’t configured. Ask the platform owner to set up SMTP.",
+    "Password reset email is unavailable. Please contact the platform owner.",
     503,
   );
   const to = inbox(email, restaurant?.slug);
-  if (!to) return;
+  // Reserved .test addresses have no mail service. Explain this before
+  // looking up the user so the response cannot reveal account membership.
+  check(
+    to,
+    "This demo address needs a recovery inbox. Ask the platform owner to configure it.",
+    503,
+  );
   const origin = process.env.PUBLIC_URL
     ? new URL(process.env.PUBLIC_URL).origin
     : "http://127.0.0.1:" + (process.env.PORT || 3000);
@@ -67,7 +77,7 @@ export async function requestReset(
   const role = restaurant
     ? "restaurant account at /r/" + restaurant.slug
     : "platform owner account";
-  // Keep the public response independent of SMTP timing and delivery results.
+  // Keep the public response independent of delivery timing and results.
   void send({
     to,
     subject: "Reset your Tableleaf password",
@@ -77,8 +87,11 @@ export async function requestReset(
       ".\n\nChoose a new password with this one-time link within 30 minutes.\n" +
       link +
       "\n\nIf you did not request this, ignore this email. Your password is unchanged.",
-  }).catch(async () => {
-    console.error("Password reset email delivery failed.");
+  }).catch(async (error) => {
+    console.error(
+      "Password reset email delivery failed.",
+      error instanceof BrevoError ? error.message : "",
+    );
     try {
       await db.query(
         restaurant
