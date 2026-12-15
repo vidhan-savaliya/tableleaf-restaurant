@@ -6,7 +6,7 @@ import {
   type Database,
   type Row,
 } from "../../packages/database/db.ts";
-import { BrevoError, type SendMail } from "./mail.ts";
+import { MailProviderError, type SendMail } from "./mail.ts";
 import { check } from "./service.ts";
 
 const recoveryEmail = z
@@ -90,7 +90,7 @@ export async function requestReset(
   }).catch(async (error) => {
     console.error(
       "Password reset email delivery failed.",
-      error instanceof BrevoError ? error.message : "",
+      error instanceof MailProviderError ? error.message : "",
     );
     try {
       await db.query(

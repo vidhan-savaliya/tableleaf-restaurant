@@ -18,10 +18,13 @@ Open [the Tableleaf homepage](http://127.0.0.1:3000/), [restaurant registration]
 
 Configure delivery in the API server's private environment. Use `.env` for local development and the service's **Environment** settings on Render. Keep secrets out of the frontend and Git.
 
-1. On [Render Free](https://render.com/docs/free#other-limitations), standard SMTP ports are blocked. For [Brevo over HTTPS](https://developers.brevo.com/docs/send-a-transactional-email), set `BREVO_API_KEY` to a Brevo API key and `BREVO_FROM` to the verified sender email. Enable transactional sending. On hosts that support SMTP you can leave both Brevo fields blank and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM` instead.
+1. On [Render Free](https://render.com/docs/free#other-limitations), standard SMTP ports are blocked. Choose one HTTPS provider and leave the other provider's fields empty.
+   - **[Mailjet Free](https://www.mailjet.com/pricing/)** supports the HTTPS Send API. [Verify a sender](https://documentation.mailjet.com/hc/en-us/articles/360042759253-How-to-add-a-sender-address) and set `MAILJET_FROM` to that email address. Set `MAILJET_API_KEY` and `MAILJET_SECRET_KEY` to the [key pair](https://documentation.mailjet.com/hc/en-us/articles/360043225693-What-is-an-API-key) for that sender. Tableleaf disables open and click tracking on Mailjet reset emails.
+   - **[Brevo](https://developers.brevo.com/docs/send-a-transactional-email)** uses `BREVO_API_KEY` and a verified sender in `BREVO_FROM`. Enable transactional sending.
+   - **SMTP** works on hosts that allow it. Leave both HTTPS providers blank and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `SMTP_FROM`.
 2. Set the private recovery inboxes below for the built-in accounts. Keep the sign-in names unchanged. Each inbox must be controlled by its account holder. Accounts registered with real email addresses receive resets at their sign-in address.
-3. Use `npm run mail:verify` to check the local credentials without sending email. For Brevo this checks access to the sender list and the sender's active status. The command also reads an optional ignored `.env.mail` file for checking deployment values. These files are never uploaded automatically.
-4. On the hosted API, set `PUBLIC_URL` to the frontend HTTPS origin and restart or redeploy after changing settings. Choose **Forgot password?** on the appropriate sign-in page and enter the sign-in email. Confirm delivery in the recipient inbox or Brevo transactional logs.
+3. Use `npm run mail:verify` to check local credentials without sending email. Mailjet uses [sandbox mode](https://dev.mailjet.com/docs/email-api/send-api-v31/sandbox.mode). Brevo checks the sender's active status. The command also reads an optional ignored `.env.mail` file for checking deployment values. These files are never uploaded automatically.
+4. On the hosted API, set `PUBLIC_URL` to the frontend HTTPS origin and restart or redeploy after changing settings. Choose **Forgot password?** on the appropriate sign-in page and enter the sign-in email. Confirm delivery in the recipient inbox or the provider's transactional logs.
 
 | Sign-in email | Recovery inbox setting |
 | --- | --- |

@@ -39,6 +39,70 @@ test("Only the seeded usernames can use the configured recovery mailboxes", () =
   );
   assert.equal(setupMail({}), undefined);
 });
+test("Mailjet uses sandbox verification and sends one untracked reset over HTTPS", async () => {
+  const env = {
+    MAILJET_API_KEY: "test-key",
+    MAILJET_SECRET_KEY: "test-secret",
+    MAILJET_FROM: "sender@example.com",
+  };
+  assert.equal(setupMail({ ...env, MAILJET_SECRET_KEY: "" }), undefined);
+  assert.equal(setupMail({ ...env, MAILJET_FROM: "invalid" }), undefined);
+  const message = {
+    to: "team@example.com",
+    subject: "Reset password",
+    text: "Private reset link",
+  };
+  const modes: boolean[] = [];
+  const mail = setupMail(env, async (url, options) => {
+    assert.equal(url, "https://api.mailjet.com/v3.1/send");
+    assert.equal(options?.method, "POST");
+    assert.equal(options?.redirect, "error");
+    assert.ok(options?.signal);
+    assert.equal(
+      new Headers(options?.headers).get("authorization"),
+      "Basic " + Buffer.from("test-key:test-secret").toString("base64"),
+    );
+    const body = JSON.parse(String(options.body));
+    modes.push(body.SandboxMode);
+    assert.equal(body.Messages.length, 1);
+    const item = body.Messages[0];
+    assert.equal(item.From.Email, env.MAILJET_FROM);
+    assert.equal(item.TrackClicks, "disabled");
+    assert.equal(item.TrackOpens, "disabled");
+    if (body.SandboxMode) {
+      assert.deepEqual(item.To, [{ Email: env.MAILJET_FROM }]);
+      return Response.json({ Messages: [{ Status: "success" }] });
+    }
+    assert.deepEqual(item.To, [{ Email: message.to }]);
+    assert.equal(item.Subject, message.subject);
+    assert.equal(item.TextPart, message.text);
+    return Response.json({
+      Messages: [{ Status: "success", To: [{ MessageUUID: "receipt" }] }],
+    });
+  })!;
+  await mail.verify();
+  await mail.send(message);
+  assert.deepEqual(modes, [true, false]);
+  for (const result of [
+    { Status: "error", Errors: [message.text] },
+    { Status: "success" },
+  ]) {
+    const rejected = setupMail(env, async () =>
+      Response.json({ Messages: [result] }),
+    )!;
+    await assert.rejects(rejected.send(message), {
+      message: "Mailjet did not accept the message.",
+    });
+  }
+  const denied = setupMail(
+    env,
+    async () => new Response(message.to, { status: 401 }),
+  )!;
+  await assert.rejects(denied.verify(), {
+    message: "Mailjet request failed (HTTP 401).",
+  });
+});
+
 test("Brevo verifies an active sender and sends a plain-text reset over HTTPS", async () => {
   const env = { BREVO_FROM: "sender@example.com", BREVO_API_KEY: "test-key" };
   assert.equal(setupMail({ BREVO_FROM: env.BREVO_FROM }), undefined);

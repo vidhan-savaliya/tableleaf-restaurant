@@ -4,10 +4,62 @@ import { z } from "zod";
 export type Mail = { to: string; subject: string; text: string };
 export type SendMail = (message: Mail) => Promise<void>;
 
-export class BrevoError extends Error {
-  constructor(status: number) {
-    super("Brevo request failed (HTTP " + status + ").");
+export class MailProviderError extends Error {
+  constructor(provider: "Mailjet" | "Brevo", status: number) {
+    super(provider + " request failed (HTTP " + status + ").");
   }
+}
+
+function mailjet(
+  key: string,
+  secret: string,
+  from: string,
+  request: typeof fetch,
+) {
+  const auth = Buffer.from(key + ":" + secret).toString("base64");
+  async function submit({ to, subject, text }: Mail, sandbox: boolean) {
+    const response = await request("https://api.mailjet.com/v3.1/send", {
+      method: "POST",
+      headers: {
+        Authorization: "Basic " + auth,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        SandboxMode: sandbox,
+        Messages: [
+          {
+            From: { Email: from, Name: "Tableleaf" },
+            To: [{ Email: to }],
+            Subject: subject,
+            TextPart: text,
+            TrackClicks: "disabled",
+            TrackOpens: "disabled",
+          },
+        ],
+      }),
+    });
+    // Mailjet also reports failures per message, even on a successful HTTP request.
+    if (!response.ok) throw new MailProviderError("Mailjet", response.status);
+    const result = await response.json();
+    const receipt = result?.Messages?.[0];
+    if (
+      receipt?.Status !== "success" ||
+      (!sandbox && !receipt.To?.[0]?.MessageID && !receipt.To?.[0]?.MessageUUID)
+    )
+      throw new Error("Mailjet did not accept the message.");
+  }
+  const send: SendMail = (message) => submit(message, false);
+  async function verify() {
+    await submit(
+      { to: from, subject: "Tableleaf verification", text: "Sender check" },
+      true,
+    );
+    return true;
+  }
+  return { send, verify };
 }
 
 function brevo(key: string, from: string, request: typeof fetch) {
@@ -24,7 +76,7 @@ function brevo(key: string, from: string, request: typeof fetch) {
       body: body && JSON.stringify(body),
     });
     // Provider error bodies can include recipient details.
-    if (!response.ok) throw new BrevoError(response.status);
+    if (!response.ok) throw new MailProviderError("Brevo", response.status);
     return response.json();
   }
   const send: SendMail = async ({ to, subject, text }) => {
@@ -49,6 +101,14 @@ function brevo(key: string, from: string, request: typeof fetch) {
 }
 
 export function setupMail(env = process.env, request = fetch) {
+  const apiKey = env.MAILJET_API_KEY?.trim();
+  const secret = env.MAILJET_SECRET_KEY?.trim();
+  const address = env.MAILJET_FROM?.trim();
+  if (apiKey || secret || address) {
+    if (!apiKey || !secret || !address || !z.email().safeParse(address).success)
+      return;
+    return mailjet(apiKey, secret, address, request);
+  }
   const key = env.BREVO_API_KEY?.trim();
   const sender = env.BREVO_FROM?.trim();
   if (key || sender) {
@@ -91,9 +151,7 @@ export function setupMail(env = process.env, request = fetch) {
 if (import.meta.main) {
   const mail = setupMail();
   if (!mail) {
-    console.error(
-      "Configure BREVO_API_KEY and BREVO_FROM or complete the SMTP settings.",
-    );
+    console.error("Complete the Mailjet, Brevo or SMTP settings.");
     process.exitCode = 1;
   } else {
     try {
@@ -101,7 +159,7 @@ if (import.meta.main) {
       console.log("Email provider verified. No message sent.");
     } catch (error) {
       console.error(
-        error instanceof BrevoError
+        error instanceof MailProviderError
           ? error.message
           : "Email verification failed. Check the credentials and verified sender.",
       );
