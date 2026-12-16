@@ -194,6 +194,64 @@ test("Recovery explains missing delivery settings and invalidates undelivered li
     r,
   );
   assert.equal(sent.length, 1);
+  assert.equal(sent[0].subject, "Reset your Tableleaf password");
+});
+
+test("Shared inbox reset emails identify each demo login", async (t) => {
+  const db = await connect(undefined, true);
+  t.after(() => db.close());
+  await migrate(db);
+  const owner = "owner@saffron.test";
+  const chef = "chef@saffron.test";
+  const platform = "owner@tableleaf.test";
+  const password = "temporary-password";
+  const id = await provision(
+    db,
+    "saffron",
+    "Saffron",
+    owner,
+    password,
+    password,
+  );
+  await db.query(
+    "insert into platform_owner(email,password_hash) values($1,$2)",
+    [platform, await hash(password)],
+  );
+  const recipient = "shared@example.com";
+  for (const key of [
+    "PLATFORM_RECOVERY_EMAIL",
+    "SAFFRON_OWNER_RECOVERY_EMAIL",
+    "SAFFRON_CHEF_RECOVERY_EMAIL",
+  ]) {
+    const previous = process.env[key];
+    process.env[key] = recipient;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+  const sent: Mail[] = [];
+  for (const email of [platform, owner, chef]) {
+    await requestReset(
+      db,
+      { email },
+      async (message) => {
+        sent.push(message);
+      },
+      email === platform ? undefined : { id, slug: "saffron" },
+    );
+  }
+  assert.deepEqual(
+    sent.map((m) => m.to),
+    [recipient, recipient, recipient],
+  );
+  assert.deepEqual(
+    sent.map((m) => m.subject),
+    [platform, owner, chef].map(
+      (email) => "Reset your Tableleaf password · " + email,
+    ),
+  );
+  assert.equal(new Set(sent.map((m) => m.text.split("#reset=")[1])).size, 3);
 });
 test("Email reset links are single use, time limited and isolated by restaurant and platform", async (t) => {
   const db = await connect(undefined, true);

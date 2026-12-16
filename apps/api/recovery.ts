@@ -80,7 +80,10 @@ export async function requestReset(
   // Keep the public response independent of delivery timing and results.
   void send({
     to,
-    subject: "Reset your Tableleaf password",
+    // The built-in demo accounts may share one recovery inbox.
+    subject:
+      "Reset your Tableleaf password" +
+      (email.endsWith(".test") ? " · " + email : ""),
     text:
       "A password reset was requested for your " +
       role +
